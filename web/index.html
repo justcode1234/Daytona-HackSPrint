@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream Catcher</title>
+<style>
+  :root { --glow:#b79cff; --pink:#f2a7d8; --ink:#ece8ff; --muted:#9a93c9; }
+  * { box-sizing:border-box; margin:0 }
+  body { min-height:100vh; font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; color:var(--ink);
+    background: radial-gradient(ellipse at top, #2a1d5c 0%, #0d0a24 55%, #05040f 100%); overflow-x:hidden;
+    display:flex; flex-direction:column; align-items:center; padding:56px 20px; }
+  #sky { position:fixed; inset:0; z-index:-1; }
+  h1 { font-weight:300; font-size:clamp(2.2rem,5vw,3.4rem); letter-spacing:.04em;
+    background:linear-gradient(90deg,#fff,var(--glow),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--muted); margin:10px 0 34px; }
+  .card { width:min(720px,100%); background:rgba(255,255,255,.05); border:1px solid rgba(183,156,255,.25);
+    border-radius:22px; padding:22px; backdrop-filter:blur(12px); box-shadow:0 0 60px rgba(120,80,220,.25); }
+  textarea { width:100%; min-height:130px; resize:vertical; background:transparent; border:none; outline:none;
+    color:var(--ink); font-size:1.1rem; line-height:1.6; font-family:inherit; }
+  textarea::placeholder { color:#7d76ad; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:12px; flex-wrap:wrap }
+  .count { color:var(--muted); font-size:.85rem }
+  button { border:none; cursor:pointer; padding:14px 28px; border-radius:999px; font-size:1rem; color:#1a0f3d; font-weight:600;
+    background:linear-gradient(90deg,var(--glow),var(--pink)); box-shadow:0 0 24px rgba(242,167,216,.45); transition:transform .2s, opacity .2s; }
+  button:hover { transform:translateY(-1px) scale(1.02) } button:disabled { opacity:.5; cursor:wait; transform:none }
+  .agents { display:flex; gap:10px; margin:26px 0 8px; flex-wrap:wrap; justify-content:center }
+  .pill { padding:8px 16px; border-radius:999px; border:1px solid rgba(183,156,255,.3); color:var(--muted); font-size:.88rem; transition:all .4s }
+  .pill.active { color:#fff; border-color:var(--glow); box-shadow:0 0 18px rgba(183,156,255,.6); animation:breathe 1.6s infinite }
+  .pill.done { color:#fff; border-color:#7ee2b8; background:rgba(126,226,184,.12) }
+  .pill.skip { opacity:.45 }
+  @keyframes breathe { 50% { box-shadow:0 0 4px rgba(183,156,255,.2) } }
+  #result { display:none; width:min(720px,100%); margin-top:24px }
+  video { width:100%; border-radius:18px; box-shadow:0 0 50px rgba(120,80,220,.45) }
+  h2 { font-weight:400; margin:20px 0 8px }
+  .interp { color:#d9d3ff; line-height:1.7; font-style:italic }
+  .scenes { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap }
+  .scene { flex:1 1 150px; padding:10px; border-radius:12px; font-size:.85rem }
+  .err { color:#ff9aa8; margin-top:14px; text-align:center }
+  footer { margin-top:auto; padding-top:40px; color:#6c66a0; font-size:.8rem }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<h1>Dream Catcher</h1>
+<p class="sub">Tell me your dream. I'll turn it into a moving picture before it fades.</p>
+<div class="card">
+  <textarea id="dream" maxlength="1000" placeholder="Last night I was floating above a city made of glass, and the moon was singing..."></textarea>
+  <div class="row"><span class="count" id="count">0 / 1000</span><button id="go">✦ Catch my dream</button></div>
+</div>
+<div class="agents">
+  <span class="pill" id="p-qwen">Qwen · storyboard</span>
+  <span class="pill" id="p-daytona">Daytona · render video</span>
+  <span class="pill" id="p-nosana">Nosana · interpret</span>
+</div>
+<div class="err" id="err"></div>
+<section id="result">
+  <video id="video" controls autoplay loop playsinline></video>
+  <h2 id="title"></h2>
+  <p class="interp" id="interp"></p>
+  <div class="scenes" id="scenes"></div>
+</section>
+<footer>Qwen Cloud · Daytona sandboxes · Nosana GPUs · MIT licensed</footer>
+<script>
+const $ = id => document.getElementById(id);
+// starfield
+const c = $("sky"), x = c.getContext("2d"); let S = [];
+function resize(){ c.width=innerWidth; c.height=innerHeight; S=Array.from({length:160},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.2,p:Math.random()*6})); }
+function draw(t){ x.clearRect(0,0,c.width,c.height); for(const s of S){ x.globalAlpha=.35+.65*Math.abs(Math.sin(t/1400+s.p)); x.beginPath(); x.arc(s.x,s.y,s.r,0,7); x.fillStyle="#fff"; x.fill(); s.y-=.04; if(s.y<0)s.y=c.height; } requestAnimationFrame(draw); }
+addEventListener("resize",resize); resize(); requestAnimationFrame(draw);
+
+$("dream").addEventListener("input", e => $("count").textContent = `${e.target.value.length} / 1000`);
+const pills = ["qwen","daytona","nosana"];
+const setPill = (k, cls, label) => { const p=$("p-"+k); p.className="pill "+(cls||""); if(label) p.textContent=label; };
+
+$("go").onclick = async () => {
+  const text = $("dream").value.trim();
+  $("err").textContent = "";
+  if (text.length < 10) { $("err").textContent = "Tell me a little more (at least 10 characters)."; return; }
+  $("go").disabled = true; $("result").style.display = "none";
+  setPill("qwen","active","Qwen · writing storyboard…"); setPill("nosana","active","Nosana · interpreting…");
+  setPill("daytona","","Daytona · render video");
+  const t2 = setTimeout(()=>{ setPill("qwen","done"); setPill("daytona","active","Daytona · rendering in sandbox…"); }, 4000);
+  try {
+    const r = await fetch("/api/dream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+    const d = await r.json(); clearTimeout(t2);
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    const tm = d.timings;
+    setPill("qwen","done",`Qwen · storyboard ✓ ${tm.qwen}s`);
+    setPill("daytona","done",`Daytona · video ✓ ${tm.daytona}s`);
+    if (d.interpretation.text) setPill("nosana","done",`Nosana · ${d.interpretation.model} ✓ ${tm.nosana}s`);
+    else setPill("nosana","skip","Nosana · skipped");
+    $("video").src = "data:video/mp4;base64," + d.video_b64;
+    $("title").textContent = d.storyboard.title;
+    $("interp").textContent = d.interpretation.text || "";
+    $("scenes").innerHTML = "";
+    for (const s of d.storyboard.scenes) {
+      const el = document.createElement("div"); el.className = "scene";
+      el.style.background = `linear-gradient(135deg, ${s.colors.join(",")})`;
+      el.textContent = `${s.caption} · ${s.motion}`; $("scenes").appendChild(el);
+    }
+    $("result").style.display = "block";
+  } catch (e) {
+    clearTimeout(t2); pills.forEach(k=>$("p-"+k).classList.remove("active"));
+    $("err").textContent = "The dream slipped away: " + e.message;
+  } finally { $("go").disabled = false; }
+};
+</script>
+</body>
+</html>

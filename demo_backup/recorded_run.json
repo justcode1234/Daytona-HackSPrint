@@ -1,0 +1,54 @@
+{
+  "storyboard": {
+    "title": "Lullaby of Shattered Light",
+    "scenes": [
+      {
+        "caption": "Glass city glows below",
+        "colors": [
+          "#4a5568",
+          "#a0aec0",
+          "#e2e8f0"
+        ],
+        "motion": "drift"
+      },
+      {
+        "caption": "Moon's silver song descends",
+        "colors": [
+          "#1a202c",
+          "#cbd5e0",
+          "#f6ad55"
+        ],
+        "motion": "pulse"
+      },
+      {
+        "caption": "Falling through starlight veil",
+        "colors": [
+          "#0f172a",
+          "#33415c",
+          "#6366f1"
+        ],
+        "motion": "swirl"
+      },
+      {
+        "caption": "Ocean of warm stars embraces",
+        "colors": [
+          "#1e293b",
+          "#3b82f6",
+          "#fbbf24"
+        ],
+        "motion": "rain"
+      }
+    ]
+  },
+  "interpretation": {
+    "text": "You are hovering above fragile illusions, soothed by the moon\u2019s quiet reassurance.  \nYour fall is a surrender into wide, loving belonging.  \nYou may be ready to trust the gentle pull of your own light.",
+    "model": "qwen/qwen3.8-27b",
+    "seconds": 5.64
+  },
+  "timings": {
+    "qwen": 2.76,
+    "daytona": 16.54,
+    "nosana": 5.64
+  },
+  "note": "RECORDED evidence of a real run on 2026-12-19; video saved as recorded_dream.mp4"
+}
