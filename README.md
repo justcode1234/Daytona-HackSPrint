@@ -4,7 +4,7 @@
 
 **Why:** dreams vanish within minutes of waking; journaling text loses the feeling. Dream Catcher turns a few sentences into a moving, colour-and-motion visualisation plus an interpretation.
 
-**How it works:** Qwen writes a 4-scene storyboard (captions, mood palettes, motion) → a Daytona sandbox installs numpy/Pillow/ffmpeg and renders the MP4 (heavy compute, isolated from your machine) → Nosana's open model interprets the dream in parallel.
+**How it works:** Qwen writes a 4-scene storyboard faithful to your dream → **Qwen Image** paints every scene in parallel → a **Daytona** sandbox receives the paintings, installs numpy/Pillow/ffmpeg and animates them into an MP4 (camera moves, crossfades, sparkles, captions), isolated from your machine → **Nosana**'s open model interprets the dream in parallel.
 
 ```bash
 python -m dreamcatcher.server   # open http://localhost:8000
@@ -15,7 +15,7 @@ Recorded backup of a real run: `demo_backup/` (clearly labelled as recorded).
 | Sponsor | Role | Code |
 |---|---|---|
 | Daytona | Runs AI-generated code in an isolated cloud sandbox (never on the host) | `hacksprint/sandbox.py` |
-| Qwen Cloud | Reasoning / code generation (OpenAI-compatible API) | `hacksprint/llm.py` |
+| Qwen Cloud | Storyboard (`qwen-plus`) + scene paintings (`qwen-image-2.1-turbo`) | `dreamcatcher/storyboard.py`, `dreamcatcher/images.py` |
 | Nosana | Open model on decentralised GPUs, independent explanation/verification | `hacksprint/llm.py` |
 | Alook | Development-time agent team (local app) | `docs/ALOOK.md` |
 

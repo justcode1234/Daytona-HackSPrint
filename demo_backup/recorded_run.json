@@ -1,54 +1,62 @@
 {
   "storyboard": {
-    "title": "Lullaby of Shattered Light",
+    "title": "Porcine Ascent",
+    "style": "soft surreal digital painting, volumetric light",
     "scenes": [
       {
-        "caption": "Glass city glows below",
+        "caption": "Pig lifts off from rooftop",
+        "image_prompt": "A pink pig with feathered wings lifts gently into twilight air above a rain-slicked city rooftop, soft golden light glinting on its snout, low-angle view",
         "colors": [
-          "#4a5568",
-          "#a0aec0",
-          "#e2e8f0"
+          "#f9d7b8",
+          "#4a6fa5",
+          "#c0a080"
         ],
         "motion": "drift"
       },
       {
-        "caption": "Moon's silver song descends",
+        "caption": "Pig soars past clock tower",
+        "image_prompt": "The same pink pig with feathered wings glides smoothly past a crumbling stone clock tower frozen at 3:07, mist curling around its hooves, medium-side angle",
         "colors": [
-          "#1a202c",
-          "#cbd5e0",
-          "#f6ad55"
-        ],
-        "motion": "pulse"
-      },
-      {
-        "caption": "Falling through starlight veil",
-        "colors": [
-          "#0f172a",
-          "#33415c",
-          "#6366f1"
+          "#8aa6c1",
+          "#e2d9c9",
+          "#5d4037"
         ],
         "motion": "swirl"
       },
       {
-        "caption": "Ocean of warm stars embraces",
+        "caption": "Pig dives through cloud arch",
+        "image_prompt": "The pink pig with feathered wings dives headfirst through a luminous, hollow arch of cotton-soft clouds, sunbeams radiating behind it, high-angle perspective",
         "colors": [
-          "#1e293b",
-          "#3b82f6",
-          "#fbbf24"
+          "#ffffff",
+          "#ffd166",
+          "#a8dadc"
+        ],
+        "motion": "pulse"
+      },
+      {
+        "caption": "Pig lands softly on moon",
+        "image_prompt": "The pink pig with feathered wings alights gently on the cratered, silver-gray surface of a full moon, tiny stars twinkling in deep indigo sky, wide shot",
+        "colors": [
+          "#2a2a40",
+          "#e6e6e6",
+          "#b3cde6"
         ],
         "motion": "rain"
       }
     ]
   },
   "interpretation": {
-    "text": "You are hovering above fragile illusions, soothed by the moon\u2019s quiet reassurance.  \nYour fall is a surrender into wide, loving belonging.  \nYou may be ready to trust the gentle pull of your own light.",
+    "text": "A flying pig can carry your hidden hope for something impossible to become real. It may whisper that your grounded instincts are ready to lift into play, freedom, or imagination. Let this dream be a soft sign to trust the unlikely parts of yourself.",
     "model": "qwen/qwen3.8-27b",
-    "seconds": 5.64
+    "seconds": 6.06
   },
   "timings": {
-    "qwen": 2.76,
-    "daytona": 16.54,
-    "nosana": 5.64
+    "qwen": 5.04,
+    "paint": 5.78,
+    "daytona": 20.53,
+    "nosana": 6.06
   },
-  "note": "RECORDED evidence of a real run on 2026-12-19; video saved as recorded_dream.mp4"
+  "painted": 4,
+  "dream": "i dreamnt of a flying pig",
+  "note": "RECORDED evidence of a real run via the web API on 2026-12-19 (Qwen storyboard + Qwen Image + Daytona + Nosana); video saved as recorded_dream.mp4"
 }

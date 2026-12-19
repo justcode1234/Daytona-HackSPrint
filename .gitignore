@@ -20,6 +20,7 @@ build/
 
 # Node / tools
 node_modules/
+.vercel/
 
 # Logs / OS / IDE
 logs/

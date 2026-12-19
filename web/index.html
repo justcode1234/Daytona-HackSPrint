@@ -34,7 +34,9 @@
   h2 { font-weight:400; margin:20px 0 8px }
   .interp { color:#d9d3ff; line-height:1.7; font-style:italic }
   .scenes { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap }
-  .scene { flex:1 1 150px; padding:10px; border-radius:12px; font-size:.85rem }
+  .scene { flex:1 1 150px; aspect-ratio:16/9; border-radius:12px; font-size:.8rem; display:flex; align-items:flex-end;
+    overflow:hidden; box-shadow:0 0 20px rgba(120,80,220,.3) }
+  .scene span { width:100%; padding:6px 8px; background:linear-gradient(transparent, rgba(5,4,15,.85)) }
   .err { color:#ff9aa8; margin-top:14px; text-align:center }
   footer { margin-top:auto; padding-top:40px; color:#6c66a0; font-size:.8rem }
 </style>
@@ -49,6 +51,7 @@
 </div>
 <div class="agents">
   <span class="pill" id="p-qwen">Qwen · storyboard</span>
+  <span class="pill" id="p-paint">Qwen Image · paint scenes</span>
   <span class="pill" id="p-daytona">Daytona · render video</span>
   <span class="pill" id="p-nosana">Nosana · interpret</span>
 </div>
@@ -59,7 +62,7 @@
   <p class="interp" id="interp"></p>
   <div class="scenes" id="scenes"></div>
 </section>
-<footer>Qwen Cloud · Daytona sandboxes · Nosana GPUs · MIT licensed</footer>
+<footer>Qwen Cloud (storyboard + Qwen Image) · Daytona sandboxes · Nosana GPUs · MIT licensed</footer>
 <script>
 const $ = id => document.getElementById(id);
 // starfield
@@ -69,7 +72,7 @@ function draw(t){ x.clearRect(0,0,c.width,c.height); for(const s of S){ x.global
 addEventListener("resize",resize); resize(); requestAnimationFrame(draw);
 
 $("dream").addEventListener("input", e => $("count").textContent = `${e.target.value.length} / 1000`);
-const pills = ["qwen","daytona","nosana"];
+const pills = ["qwen","paint","daytona","nosana"];
 const setPill = (k, cls, label) => { const p=$("p-"+k); p.className="pill "+(cls||""); if(label) p.textContent=label; };
 
 $("go").onclick = async () => {
@@ -78,14 +81,16 @@ $("go").onclick = async () => {
   if (text.length < 10) { $("err").textContent = "Tell me a little more (at least 10 characters)."; return; }
   $("go").disabled = true; $("result").style.display = "none";
   setPill("qwen","active","Qwen · writing storyboard…"); setPill("nosana","active","Nosana · interpreting…");
-  setPill("daytona","","Daytona · render video");
-  const t2 = setTimeout(()=>{ setPill("qwen","done"); setPill("daytona","active","Daytona · rendering in sandbox…"); }, 4000);
+  setPill("paint","","Qwen Image · paint scenes"); setPill("daytona","","Daytona · render video");
+  const t1 = setTimeout(()=>{ setPill("qwen","done"); setPill("paint","active","Qwen Image · painting scenes…"); }, 3000);
+  const t2 = setTimeout(()=>{ setPill("paint","done"); setPill("daytona","active","Daytona · animating in sandbox…"); }, 9000);
   try {
     const r = await fetch("/api/dream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
-    const d = await r.json(); clearTimeout(t2);
+    const d = await r.json(); clearTimeout(t1); clearTimeout(t2);
     if (!r.ok) throw new Error(d.error || r.statusText);
     const tm = d.timings;
     setPill("qwen","done",`Qwen · storyboard ✓ ${tm.qwen}s`);
+    setPill("paint","done",`Qwen Image · ${d.painted} scenes ✓ ${tm.paint}s`);
     setPill("daytona","done",`Daytona · video ✓ ${tm.daytona}s`);
     if (d.interpretation.text) setPill("nosana","done",`Nosana · ${d.interpretation.model} ✓ ${tm.nosana}s`);
     else setPill("nosana","skip","Nosana · skipped");
@@ -93,14 +98,15 @@ $("go").onclick = async () => {
     $("title").textContent = d.storyboard.title;
     $("interp").textContent = d.interpretation.text || "";
     $("scenes").innerHTML = "";
-    for (const s of d.storyboard.scenes) {
+    d.storyboard.scenes.forEach((s, i) => {
       const el = document.createElement("div"); el.className = "scene";
-      el.style.background = `linear-gradient(135deg, ${s.colors.join(",")})`;
-      el.textContent = `${s.caption} · ${s.motion}`; $("scenes").appendChild(el);
-    }
+      const bg = d.thumbs[i] ? `url(data:image/jpeg;base64,${d.thumbs[i]}) center/cover` : `linear-gradient(135deg, ${s.colors.join(",")})`;
+      el.style.background = bg; el.innerHTML = "<span></span>"; el.firstChild.textContent = s.caption;
+      $("scenes").appendChild(el);
+    });
     $("result").style.display = "block";
   } catch (e) {
-    clearTimeout(t2); pills.forEach(k=>$("p-"+k).classList.remove("active"));
+    clearTimeout(t1); clearTimeout(t2); pills.forEach(k=>$("p-"+k).classList.remove("active"));
     $("err").textContent = "The dream slipped away: " + e.message;
   } finally { $("go").disabled = false; }
 };

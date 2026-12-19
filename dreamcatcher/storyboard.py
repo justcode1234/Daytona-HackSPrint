@@ -11,8 +11,13 @@ HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 FALLBACK_COLORS = ["#1b1446", "#6a3fb5", "#f2a7d8"]
 
 SYSTEM = (
-    "You are a dream cinematographer. Turn the user's dream into a storyboard of exactly 4 scenes. "
-    "Reply with ONLY JSON: {\"title\": str, \"scenes\": [{\"caption\": str (max 8 words), "
+    "You are a dream cinematographer. Turn the user's dream into a storyboard of exactly 4 scenes that "
+    "tell the dream as a short story. Stay faithful: every subject the dreamer mentions must appear. "
+    "Reply with ONLY JSON: {\"title\": str, \"style\": str (one shared visual style, e.g. "
+    "\"soft surreal digital painting, volumetric light\"), \"scenes\": [{"
+    "\"caption\": str (max 8 words), "
+    "\"image_prompt\": str (max 60 words, a literal visual description for an image model; always name the "
+    "main subject explicitly, e.g. 'a pink pig with feathered wings', plus setting, lighting, camera angle), "
     "\"colors\": [3 hex colours like \"#aabbcc\" capturing the mood], "
     "\"motion\": one of " + json.dumps(list(MOTIONS)) + "}]}"
 )
@@ -23,7 +28,8 @@ def _clean_scene(raw: dict) -> dict:
     colors = [c for c in raw.get("colors", []) if isinstance(c, str) and HEX.match(c.strip())][:3]
     colors = [c.strip() for c in colors] + FALLBACK_COLORS[len(colors):]
     motion = raw.get("motion") if raw.get("motion") in MOTIONS else "drift"
-    return {"caption": caption, "colors": colors, "motion": motion}
+    image_prompt = str(raw.get("image_prompt", "")).strip()[:600] or caption
+    return {"caption": caption, "image_prompt": image_prompt, "colors": colors, "motion": motion}
 
 
 def parse(text: str) -> dict:
@@ -34,8 +40,14 @@ def parse(text: str) -> dict:
     scenes = [s for s in data.get("scenes", []) if isinstance(s, dict)][:6]
     if not scenes:
         raise ValueError("storyboard has no scenes")
-    return {"title": str(data.get("title", "Untitled dream")).strip()[:60],
+    style = str(data.get("style", "")).strip()[:150] or "dreamlike surreal digital painting, soft glow"
+    return {"title": str(data.get("title", "Untitled dream")).strip()[:60], "style": style,
             "scenes": [_clean_scene(s) for s in scenes]}
+
+
+def image_prompts(board: dict) -> list[str]:
+    """Full prompt per scene: scene description + shared style for visual consistency."""
+    return [f"{s['image_prompt']}. Style: {board['style']}, cinematic 16:9, no text" for s in board["scenes"]]
 
 
 def create(dream: str) -> dict:

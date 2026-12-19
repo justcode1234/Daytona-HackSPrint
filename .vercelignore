@@ -1,0 +1,12 @@
+/*
+!/api/
+!/dreamcatcher/
+!/hacksprint/
+!/web/
+!/requirements.txt
+!/vercel.json
+**/__pycache__/
+**/*.py[cod]
+**/.env*
+**/*.pem
+**/*.key
