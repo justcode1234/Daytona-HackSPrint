@@ -1,62 +1,74 @@
 {
   "storyboard": {
-    "title": "Porcine Ascent",
+    "title": "Whale Dawn Bloom",
     "style": "soft surreal digital painting, volumetric light",
     "scenes": [
       {
-        "caption": "Pig lifts off from rooftop",
-        "image_prompt": "A pink pig with feathered wings lifts gently into twilight air above a rain-slicked city rooftop, soft golden light glinting on its snout, low-angle view",
+        "caption": "Giant glowing whale breaches cloud sea",
+        "image_prompt": "A colossal bioluminescent blue whale with soft golden veins glowing beneath translucent skin, soaring horizontally through layered pearlescent clouds above Marina Bay Sands, sunrise casting long amber rays, low-angle wide shot",
+        "motion_prompt": "The whale glides forward smoothly as clouds part and shimmer, slow upward drift of camera",
         "colors": [
-          "#f9d7b8",
-          "#4a6fa5",
-          "#c0a080"
+          "#ff6b35",
+          "#a0d2eb",
+          "#e0f7fa"
         ],
         "motion": "drift"
       },
       {
-        "caption": "Pig soars past clock tower",
-        "image_prompt": "The same pink pig with feathered wings glides smoothly past a crumbling stone clock tower frozen at 3:07, mist curling around its hooves, medium-side angle",
+        "caption": "Marina Bay skyline emerges below mist",
+        "image_prompt": "Marina Bay Sands with its three towers and skybridge, seen from above through thinning dawn mist, reflected faintly in the water below, soft focus foreground clouds, warm backlighting",
+        "motion_prompt": "Mist curls and lifts slowly revealing more of the skyline, gentle downward camera tilt",
         "colors": [
-          "#8aa6c1",
-          "#e2d9c9",
-          "#5d4037"
+          "#ffd166",
+          "#06d6a0",
+          "#118ab2"
         ],
         "motion": "swirl"
       },
       {
-        "caption": "Pig dives through cloud arch",
-        "image_prompt": "The pink pig with feathered wings dives headfirst through a luminous, hollow arch of cotton-soft clouds, sunbeams radiating behind it, high-angle perspective",
+        "caption": "Fireworks burst like luminous flowers",
+        "image_prompt": "Vibrant fireworks exploding mid-air as oversized cherry blossoms \u2014 pink petals edged with gold light \u2014 floating near the whale\u2019s flank, against gradient peach-to-lavender sky",
+        "motion_prompt": "Petals spiral outward from each firework bloom while golden sparks float upward in slow motion",
         "colors": [
-          "#ffffff",
-          "#ffd166",
-          "#a8dadc"
+          "#ff9e00",
+          "#ff6b6b",
+          "#c7ceea"
         ],
-        "motion": "pulse"
+        "motion": "swirl"
       },
       {
-        "caption": "Pig lands softly on moon",
-        "image_prompt": "The pink pig with feathered wings alights gently on the cratered, silver-gray surface of a full moon, tiny stars twinkling in deep indigo sky, wide shot",
+        "caption": "Whale dives gently into light",
+        "image_prompt": "The glowing whale arching downward, mouth slightly open, trailing soft light particles, descending toward a sun-dappled cloud bank above Marina Bay, silhouette of fireworks fading behind",
+        "motion_prompt": "Whale dips nose down and glides into radiant cloud mist, light pulses gently along its body",
         "colors": [
-          "#2a2a40",
-          "#e6e6e6",
-          "#b3cde6"
+          "#f72585",
+          "#7209b7",
+          "#3a0ca3"
         ],
-        "motion": "rain"
+        "motion": "pulse"
       }
     ]
   },
   "interpretation": {
-    "text": "A flying pig can carry your hidden hope for something impossible to become real. It may whisper that your grounded instincts are ready to lift into play, freedom, or imagination. Let this dream be a soft sign to trust the unlikely parts of yourself.",
+    "text": "Your glowing whale carries you with deep trust into the morning light.  \nAbove Marina Bay, the clouds show you are rising beyond old shores into open possibility.  \nThe fireworks blooming like flowers are your joy unfolding, announcing a beautiful beginning.",
     "model": "qwen/qwen3.8-27b",
-    "seconds": 6.06
+    "seconds": 4.05
   },
   "timings": {
-    "qwen": 5.04,
-    "paint": 5.78,
-    "daytona": 20.53,
-    "nosana": 6.06
+    "qwen": 6.37,
+    "paint": 5.85,
+    "video": 37.16,
+    "daytona": 29.67,
+    "nosana": 4.05
   },
   "painted": 4,
-  "dream": "i dreamnt of a flying pig",
-  "note": "RECORDED evidence of a real run via the web API on 2026-12-19 (Qwen storyboard + Qwen Image + Daytona + Nosana); video saved as recorded_dream.mp4"
+  "animated": 4,
+  "real_clips": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "dream": "I was riding a giant glowing whale through the clouds above Marina Bay at sunrise while fireworks bloomed like flowers",
+  "note": "RECORDED evidence of a real run via the web API on 2026-12-19 (Qwen storyboard + Qwen Image + Qwen Wan i2v + Daytona edit + Nosana); video saved as recorded_dream.mp4"
 }

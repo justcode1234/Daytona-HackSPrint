@@ -6,6 +6,8 @@
 - [x] Input validation (400 on short/invalid input) verified
 - [x] Recorded backup in demo_backup/
 - [x] Nosana interpretation verified (auto-skips embedding models)
-- [ ] Repo pushed public (needs approval)
+- [x] Public GitHub repository contains Dream Catcher and the MIT licence
+- [x] Protect the Vercel production site and API with team sign-in and store production keys as secrets
+- [x] Verify an authenticated production render with four painted scenes, an MP4 and a Nosana interpretation
 ## P1
 - [ ] Nosana Stable Diffusion deployment for real imagery (not feasible in time)

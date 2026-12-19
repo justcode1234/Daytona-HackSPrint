@@ -25,6 +25,7 @@ node_modules/
 # Logs / OS / IDE
 logs/
 *.log
+*.stackdump
 .DS_Store
 Thumbs.db
 .idea/

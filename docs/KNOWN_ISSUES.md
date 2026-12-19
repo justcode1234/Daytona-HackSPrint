@@ -3,6 +3,9 @@
 - Daytona: we use the `v0` namespace (matches docs site + workshop). SDK 2.17 marks `v2` as current; v2 needs a registered image.
 - Nosana only lists models while a GPU serves them; set NOSANA_MODEL if auto-discovery picks the wrong one.
 - MIT +5% bonus and GitHub submission requirement are unconfirmed.
-- Nosana has no image endpoint, so images come from Qwen Image instead of Stable Diffusion on Nosana. Motion is camera moves over still paintings, not true generative video.
+- Nosana has no image endpoint, so images come from Qwen Image instead of Stable Diffusion on Nosana. Scenes are real Wan image-to-video clips; a scene falls back to a camera move over its painting only if its clip fails or misses the time budget (the UI badge shows "still").
 - Each render creates a fresh Daytona sandbox and pip-installs deps (~18s).
 - One transient 502 seen on a web request; immediate retry succeeded. Retry in the demo if it happens.
+- Wan rate limit: 4 instant submissions returned HTTP 429 `Throttling.RateQuota`. Submissions are staggered 1s with backoff on 429.
+- End-to-end is ~80s. The Vercel function limit is 300s. The film plus thumbnails is about 3 MB of base64 JSON, under Vercel's 4.5 MB response cap but not by a wide margin.
+- Daytona once stalled a render for about 4 minutes. The server now retries the render once and caps each attempt at 180s.

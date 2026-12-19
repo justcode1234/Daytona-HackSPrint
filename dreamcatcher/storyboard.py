@@ -18,6 +18,8 @@ SYSTEM = (
     "\"caption\": str (max 8 words), "
     "\"image_prompt\": str (max 60 words, a literal visual description for an image model; always name the "
     "main subject explicitly, e.g. 'a pink pig with feathered wings', plus setting, lighting, camera angle), "
+    "\"motion_prompt\": str (max 30 words, what physically MOVES during this 5-second shot, e.g. 'the pig "
+    "flaps its wings and glides forward as clouds drift past, slow camera follow'), "
     "\"colors\": [3 hex colours like \"#aabbcc\" capturing the mood], "
     "\"motion\": one of " + json.dumps(list(MOTIONS)) + "}]}"
 )
@@ -29,7 +31,9 @@ def _clean_scene(raw: dict) -> dict:
     colors = [c.strip() for c in colors] + FALLBACK_COLORS[len(colors):]
     motion = raw.get("motion") if raw.get("motion") in MOTIONS else "drift"
     image_prompt = str(raw.get("image_prompt", "")).strip()[:600] or caption
-    return {"caption": caption, "image_prompt": image_prompt, "colors": colors, "motion": motion}
+    motion_prompt = str(raw.get("motion_prompt", "")).strip()[:300] or f"{caption}, gentle dreamlike motion"
+    return {"caption": caption, "image_prompt": image_prompt, "motion_prompt": motion_prompt,
+            "colors": colors, "motion": motion}
 
 
 def parse(text: str) -> dict:
@@ -48,6 +52,11 @@ def parse(text: str) -> dict:
 def image_prompts(board: dict) -> list[str]:
     """Full prompt per scene: scene description + shared style for visual consistency."""
     return [f"{s['image_prompt']}. Style: {board['style']}, cinematic 16:9, no text" for s in board["scenes"]]
+
+
+def motion_prompts(board: dict) -> list[str]:
+    """Image-to-video prompt per scene: what moves, keeping the painted look."""
+    return [f"{s['motion_prompt']}. Smooth cinematic motion, {board['style']}" for s in board["scenes"]]
 
 
 def create(dream: str) -> dict:

@@ -36,7 +36,10 @@
   .scenes { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap }
   .scene { flex:1 1 150px; aspect-ratio:16/9; border-radius:12px; font-size:.8rem; display:flex; align-items:flex-end;
     overflow:hidden; box-shadow:0 0 20px rgba(120,80,220,.3) }
+  .scene { position:relative }
   .scene span { width:100%; padding:6px 8px; background:linear-gradient(transparent, rgba(5,4,15,.85)) }
+  .scene b { position:absolute; top:6px; right:6px; font-size:.7rem; font-weight:600; padding:2px 8px; border-radius:999px;
+    background:rgba(10,6,30,.7); border:1px solid rgba(183,156,255,.5) }
   .err { color:#ff9aa8; margin-top:14px; text-align:center }
   footer { margin-top:auto; padding-top:40px; color:#6c66a0; font-size:.8rem }
 </style>
@@ -44,7 +47,7 @@
 <body>
 <canvas id="sky"></canvas>
 <h1>Dream Catcher</h1>
-<p class="sub">Tell me your dream. I'll turn it into a moving picture before it fades.</p>
+<p class="sub">Tell me your dream. I'll turn it into a short film before it fades.</p>
 <div class="card">
   <textarea id="dream" maxlength="1000" placeholder="Last night I was floating above a city made of glass, and the moon was singing..."></textarea>
   <div class="row"><span class="count" id="count">0 / 1000</span><button id="go">✦ Catch my dream</button></div>
@@ -52,6 +55,7 @@
 <div class="agents">
   <span class="pill" id="p-qwen">Qwen · storyboard</span>
   <span class="pill" id="p-paint">Qwen Image · paint scenes</span>
+  <span class="pill" id="p-wan">Qwen Wan · animate scenes</span>
   <span class="pill" id="p-daytona">Daytona · render video</span>
   <span class="pill" id="p-nosana">Nosana · interpret</span>
 </div>
@@ -62,7 +66,7 @@
   <p class="interp" id="interp"></p>
   <div class="scenes" id="scenes"></div>
 </section>
-<footer>Qwen Cloud (storyboard + Qwen Image) · Daytona sandboxes · Nosana GPUs · MIT licensed</footer>
+<footer>Qwen Cloud (storyboard · Qwen Image · Wan video) · Daytona sandboxes · Nosana GPUs · MIT licensed</footer>
 <script>
 const $ = id => document.getElementById(id);
 // starfield
@@ -72,7 +76,7 @@ function draw(t){ x.clearRect(0,0,c.width,c.height); for(const s of S){ x.global
 addEventListener("resize",resize); resize(); requestAnimationFrame(draw);
 
 $("dream").addEventListener("input", e => $("count").textContent = `${e.target.value.length} / 1000`);
-const pills = ["qwen","paint","daytona","nosana"];
+const pills = ["qwen","paint","wan","daytona","nosana"];
 const setPill = (k, cls, label) => { const p=$("p-"+k); p.className="pill "+(cls||""); if(label) p.textContent=label; };
 
 $("go").onclick = async () => {
@@ -81,17 +85,19 @@ $("go").onclick = async () => {
   if (text.length < 10) { $("err").textContent = "Tell me a little more (at least 10 characters)."; return; }
   $("go").disabled = true; $("result").style.display = "none";
   setPill("qwen","active","Qwen · writing storyboard…"); setPill("nosana","active","Nosana · interpreting…");
-  setPill("paint","","Qwen Image · paint scenes"); setPill("daytona","","Daytona · render video");
-  const t1 = setTimeout(()=>{ setPill("qwen","done"); setPill("paint","active","Qwen Image · painting scenes…"); }, 3000);
-  const t2 = setTimeout(()=>{ setPill("paint","done"); setPill("daytona","active","Daytona · animating in sandbox…"); }, 9000);
+  setPill("paint","","Qwen Image · paint scenes"); setPill("wan","","Qwen Wan · animate scenes"); setPill("daytona","","Daytona · edit film");
+  const t1 = setTimeout(()=>{ setPill("qwen","done"); setPill("paint","active","Qwen Image · painting scenes…"); }, 4000);
+  const t2 = setTimeout(()=>{ setPill("paint","done"); setPill("wan","active","Qwen Wan · animating scenes… (~30s)"); }, 10000);
+  const t3 = setTimeout(()=>{ setPill("wan","done"); setPill("daytona","active","Daytona · editing film in sandbox…"); }, 45000);
   try {
     const r = await fetch("/api/dream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
-    const d = await r.json(); clearTimeout(t1); clearTimeout(t2);
+    const d = await r.json(); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
     if (!r.ok) throw new Error(d.error || r.statusText);
     const tm = d.timings;
     setPill("qwen","done",`Qwen · storyboard ✓ ${tm.qwen}s`);
     setPill("paint","done",`Qwen Image · ${d.painted} scenes ✓ ${tm.paint}s`);
-    setPill("daytona","done",`Daytona · video ✓ ${tm.daytona}s`);
+    setPill("wan", d.animated ? "done" : "skip", `Qwen Wan · ${d.animated}/${d.storyboard.scenes.length} clips ✓ ${tm.video}s`);
+    setPill("daytona","done",`Daytona · film edited ✓ ${tm.daytona}s`);
     if (d.interpretation.text) setPill("nosana","done",`Nosana · ${d.interpretation.model} ✓ ${tm.nosana}s`);
     else setPill("nosana","skip","Nosana · skipped");
     $("video").src = "data:video/mp4;base64," + d.video_b64;
@@ -101,12 +107,13 @@ $("go").onclick = async () => {
     d.storyboard.scenes.forEach((s, i) => {
       const el = document.createElement("div"); el.className = "scene";
       const bg = d.thumbs[i] ? `url(data:image/jpeg;base64,${d.thumbs[i]}) center/cover` : `linear-gradient(135deg, ${s.colors.join(",")})`;
-      el.style.background = bg; el.innerHTML = "<span></span>"; el.firstChild.textContent = s.caption;
+      el.style.background = bg; el.innerHTML = "<span></span><b></b>"; el.firstChild.textContent = s.caption;
+      el.lastChild.textContent = d.real_clips && d.real_clips[i] ? "▶ AI video" : "still";
       $("scenes").appendChild(el);
     });
     $("result").style.display = "block";
   } catch (e) {
-    clearTimeout(t1); clearTimeout(t2); pills.forEach(k=>$("p-"+k).classList.remove("active"));
+    clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); pills.forEach(k=>$("p-"+k).classList.remove("active"));
     $("err").textContent = "The dream slipped away: " + e.message;
   } finally { $("go").disabled = false; }
 };

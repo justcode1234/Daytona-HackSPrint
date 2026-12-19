@@ -4,7 +4,7 @@
 
 **Why:** dreams vanish within minutes of waking; journaling text loses the feeling. Dream Catcher turns a few sentences into a moving, colour-and-motion visualisation plus an interpretation.
 
-**How it works:** Qwen writes a 4-scene storyboard faithful to your dream → **Qwen Image** paints every scene in parallel → a **Daytona** sandbox receives the paintings, installs numpy/Pillow/ffmpeg and animates them into an MP4 (camera moves, crossfades, sparkles, captions), isolated from your machine → **Nosana**'s open model interprets the dream in parallel.
+**How it works:** Qwen writes a 4-scene storyboard faithful to your dream → **Qwen Image** paints each scene's first frame → **Qwen Wan** (image-to-video) turns every painting into a real 5-second moving clip, all 4 in parallel → a **Daytona** sandbox receives the clips, decodes, captions, crossfades and encodes them into one ~19s dream film, isolated from your machine → **Nosana**'s open model interprets the dream in parallel. Typical end-to-end time: ~80 seconds.
 
 ```bash
 python -m dreamcatcher.server   # open http://localhost:8000
@@ -14,8 +14,8 @@ Recorded backup of a real run: `demo_backup/` (clearly labelled as recorded).
 ## Sponsors used
 | Sponsor | Role | Code |
 |---|---|---|
-| Daytona | Runs AI-generated code in an isolated cloud sandbox (never on the host) | `hacksprint/sandbox.py` |
-| Qwen Cloud | Storyboard (`qwen-plus`) + scene paintings (`qwen-image-2.1-turbo`) | `dreamcatcher/storyboard.py`, `dreamcatcher/images.py` |
+| Daytona | Isolated sandbox that edits the film: installs ffmpeg/numpy/Pillow, decodes 4 clips, captions, crossfades, encodes | `hacksprint/sandbox.py`, `dreamcatcher/renderer.py` |
+| Qwen Cloud | Storyboard (`qwen-plus`), scene paintings (`qwen-image-2.1-turbo`), real video clips (`wan2.2-i2v-flash`) | `dreamcatcher/storyboard.py`, `images.py`, `video.py` |
 | Nosana | Open model on decentralised GPUs, independent explanation/verification | `hacksprint/llm.py` |
 | Alook | Development-time agent team (local app) | `docs/ALOOK.md` |
 
